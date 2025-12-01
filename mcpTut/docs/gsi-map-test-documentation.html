@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国土地理院地図 自動操作テスト - 技術資料</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Yu Gothic', 'Meiryo', sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin: 40px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        h3 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin: 30px 0 15px 0;
+        }
+
+        .info-box {
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .code-block {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .code-block .keyword {
+            color: #c678dd;
+        }
+
+        .code-block .string {
+            color: #98c379;
+        }
+
+        .code-block .comment {
+            color: #5c6370;
+            font-style: italic;
+        }
+
+        .code-block .function {
+            color: #61afef;
+        }
+
+        .code-block .number {
+            color: #d19a66;
+        }
+
+        .step-list {
+            list-style: none;
+            counter-reset: step-counter;
+        }
+
+        .step-list li {
+            counter-increment: step-counter;
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            position: relative;
+            padding-left: 80px;
+            transition: all 0.3s ease;
+        }
+
+        .step-list li:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .step-list li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .step-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .step-description {
+            color: #666;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9ff;
+        }
+
+        .config-section {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .badge-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .badge-info {
+            background: #2196f3;
+            color: white;
+        }
+
+        .badge-warning {
+            background: #ff9800;
+            color: white;
+        }
+
+        .log-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            line-height: 1.8;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        .log-success {
+            color: #4caf50;
+        }
+
+        .log-info {
+            color: #2196f3;
+        }
+
+        .log-warning {
+            color: #ff9800;
+        }
+
+        footer {
+            background: #f5f5f5;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+
+            header {
+                padding: 40px 20px;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .step-list li {
+                padding-left: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🗺️ 国土地理院地図 自動操作テスト</h1>
+            <p>Playwright MCP を使用したブラウザ自動化テスト技術資料</p>
+        </header>
+
+        <div class="content">
+            <section>
+                <h2>📋 概要</h2>
+                <div class="info-box">
+                    <p>本資料は、<span class="highlight">@playwright/mcp</span>（Model Context Protocol）を使用して、国土地理院の地理院地図を自動操作するテストの実装方法と実行結果をまとめたものです。</p>
+                </div>
+
+                <table>
+                    <tr>
+                        <th>項目</th>
+                        <th>内容</th>
+                    </tr>
+                    <tr>
+                        <td>テスト対象</td>
+                        <td>国土地理院 地理院地図（https://maps.gsi.go.jp/）</td>
+                    </tr>
+                    <tr>
+                        <td>使用技術</td>
+                        <td>TypeScript, Playwright, MCP (Model Context Protocol)</td>
+                    </tr>
+                    <tr>
+                        <td>テストファイル</td>
+                        <td>src/gsi-map-test.ts</td>
+                    </tr>
+                    <tr>
+                        <td>実行コマンド</td>
+                        <td><code>npm run mcp:gsi</code></td>
+                    </tr>
+                    <tr>
+                        <td>総ステップ数</td>
+                        <td>9ステップ</td>
+                    </tr>
+                    <tr>
+                        <td>スクリーンショット</td>
+                        <td>3枚</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section>
+                <h2>🎯 テストシナリオ</h2>
+                <ul class="step-list">
+                    <li>
+                        <div class="step-title">📍 国土地理院サイトにアクセス</div>
+                        <div class="step-description">
+                            <span class="badge badge-info">browser_navigate</span>
+                            https://www.gsi.go.jp/ にアクセスし、トップページを表示
+                        </div>
+                    </li>
+                    <li>
+                        <div class="step-title">🖱️ 「地理院地図」ボタンをクリック</div>
+                        <div class="step-description">
+                            <span class="badge badge-info">browser_click</span>
+                            複数のセレクタパターンを試行し、地理院地図へ遷移
+                        </div>
+                    </li>
+                    <li>
+                        <div class="step-title">📸 地理院地図トップのスクリーンショット</div>
+                        <div class="step-description">
+                            <span class="badge badge-info">browser_take_screenshot</span>
+                            地理院地図のトップページを撮影（gsi-map-top.png）
+                        </div>
+                    </li>
+                    <li>
+                        <div class="step-title">🔍 川口市上青木2-40付近に移動</div>
+                        <div class="step-description">
+                            <span class="badge badge-info">browser_navigate</span>
+                            座標（北緯35.8186, 東経139.7309）を含むURLで直接移動
+                        </div>
+                    </li>
+                    <li>
+                        <div class="step-title">🔎 縮尺を1/2000に変更</div>
+                        <div class="step-description">
+                            <span class="badge badge-info">browser_navigate</span>
+                            ズームレベル19（約1/2000）に変更
+                        </div>
+                    </li>
+                    <li>
+                        <div class="step-title">📸 川口市上青木2-40付近のスクリーンショット</div>
+                        <div class="step-description">
+                            <span class="badge badge-info">browser_take_screenshot</span>
+                            指定地点の詳細地図を撮影（kawaguchi-kamioki.png）
+                        </div>
+                    </li>
+                    <li>
+                        <div class="step-title">⏸️ 5秒待機</div>
+                        <div class="step-description">
+                            <span class="badge badge-warning">sleep</span>
+                            地図の読み込み完了を確実にするため5秒待機
+                        </div>
+                    </li>
+                    <li>
+                        <div class="step-title">↔️ 東に250pxドラッグ</div>
+                        <div class="step-description">
+                            <span class="badge badge-info">browser_drag</span>
+                            地図を東方向に250pxドラッグして視点を移動
+                        </div>
+                    </li>
+                    <li>
+                        <div class="step-title">📸 ドラッグ後の最終スクリーンショット</div>
+                        <div class="step-description">
+                            <span class="badge badge-info">browser_take_screenshot</span>
+                            ドラッグ後の地図を撮影（after-drag.png）
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>💻 ソースコード</h2>
+
+                <h3>gsi-map-test.ts（メインテストコード）</h3>
+                <div class="code-block">
+<span class="keyword">import</span> { Client } <span class="keyword">from</span> <span class="string">'@modelcontextprotocol/sdk/client/index.js'</span>;
+<span class="keyword">import</span> { StdioClientTransport } <span class="keyword">from</span> <span class="string">'@modelcontextprotocol/sdk/client/stdio.js'</span>;
+
+<span class="keyword">class</span> <span class="function">GSIMapTest</span> {
+  <span class="keyword">private</span> client: Client;
+  <span class="keyword">private</span> transport: StdioClientTransport | <span class="keyword">null</span> = <span class="keyword">null</span>;
+
+  <span class="function">constructor</span>() {
+    <span class="keyword">this</span>.client = <span class="keyword">new</span> <span class="function">Client</span>({
+      name: <span class="string">'gsi-map-test'</span>,
+      version: <span class="string">'1.0.0'</span>,
+    }, {
+      capabilities: {}
+    });
+  }
+
+  <span class="keyword">async</span> <span class="function">connect</span>(): <span class="keyword">Promise</span>&lt;<span class="keyword">void</span>&gt; {
+    <span class="keyword">this</span>.transport = <span class="keyword">new</span> <span class="function">StdioClientTransport</span>({
+      command: <span class="string">'npx'</span>,
+      args: [<span class="string">'-y'</span>, <span class="string">'@playwright/mcp'</span>]
+    });
+
+    <span class="keyword">await</span> <span class="keyword">this</span>.client.<span class="function">connect</span>(<span class="keyword">this</span>.transport);
+  }
+
+  <span class="keyword">async</span> <span class="function">callTool</span>(name: <span class="keyword">string</span>, args: Record&lt;<span class="keyword">string</span>, unknown&gt;) {
+    <span class="keyword">const</span> result = <span class="keyword">await</span> <span class="keyword">this</span>.client.<span class="function">callTool</span>({
+      name,
+      arguments: args
+    });
+    <span class="keyword">return</span> result;
+  }
+
+  <span class="keyword">async</span> <span class="function">runGSIMapTest</span>() {
+    <span class="comment">// Step 1: 国土地理院サイトにアクセス</span>
+    <span class="keyword">await</span> <span class="keyword">this</span>.<span class="function">callTool</span>(<span class="string">'browser_navigate'</span>, {
+      url: <span class="string">'https://www.gsi.go.jp/'</span>
+    });
+
+    <span class="comment">// Step 2: 地理院地図ボタンをクリック</span>
+    <span class="keyword">await</span> <span class="keyword">this</span>.<span class="function">callTool</span>(<span class="string">'browser_click'</span>, {
+      selector: <span class="string">'a:has-text("地理院地図")'</span>
+    });
+
+    <span class="comment">// Step 3-9: その他の操作...</span>
+    <span class="comment">// （詳細は完全なソースコードを参照）</span>
+  }
+}
+                </div>
+
+                <h3>playwright.config.ts（Playwright設定）</h3>
+                <div class="code-block">
+<span class="keyword">import</span> { defineConfig, devices } <span class="keyword">from</span> <span class="string">'@playwright/test'</span>;
+
+<span class="keyword">export</span> <span class="keyword">default</span> <span class="function">defineConfig</span>({
+  testDir: <span class="string">'./tests'</span>,
+  fullyParallel: <span class="keyword">true</span>,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? <span class="number">2</span> : <span class="number">0</span>,
+  workers: process.env.CI ? <span class="number">1</span> : <span class="keyword">undefined</span>,
+  reporter: <span class="string">'html'</span>,
+  use: {
+    trace: <span class="string">'on-first-retry'</span>,
+    screenshot: <span class="string">'only-on-failure'</span>,
+    video: <span class="string">'retain-on-failure'</span>,
+  },
+  projects: [
+    {
+      name: <span class="string">'chromium'</span>,
+      use: { ...devices[<span class="string">'Desktop Chrome'</span>] },
+    },
+  ],
+});
+                </div>
+            </section>
+
+            <section>
+                <h2>📊 実行ログ</h2>
+                <div class="log-output">
+<span class="log-info">🎬 国土地理院地図操作テスト開始</span>
+
+<span class="log-success">🚀 Starting Playwright MCP server...</span>
+<span class="log-success">✅ Connected to Playwright MCP server</span>
+
+<span class="log-info">🗺️  国土地理院サイト操作テスト開始</span>
+
+============================================================
+
+<span class="log-info">📍 Step 1: 国土地理院サイトにアクセス</span>
+🔧 Calling: browser_navigate
+<span class="log-success">✅ ### Ran Playwright code</span>
+⏱️  Waiting 2000ms...
+
+<span class="log-info">🖱️  Step 2: 「地理院地図」ボタンをクリック</span>
+🔧 Calling: browser_click
+<span class="log-success">✅ ### Result</span>
+<span class="log-success">✅ 「地理院地図」ボタンをクリックしました</span>
+⏱️  Waiting 3000ms...
+
+<span class="log-info">📸 Step 3: 地理院地図トップのスクリーンショット</span>
+🔧 Calling: browser_take_screenshot
+<span class="log-success">✅ ### Result</span>
+
+<span class="log-info">🔍 Step 4: 川口市上青木2-40付近に移動</span>
+🔧 Calling: browser_navigate
+<span class="log-success">✅ ### Ran Playwright code</span>
+⏱️  Waiting 3000ms...
+
+<span class="log-info">🔎 Step 5: 縮尺を1/2000に変更</span>
+🔧 Calling: browser_navigate
+<span class="log-success">✅ ### Ran Playwright code</span>
+⏱️  Waiting 3000ms...
+
+<span class="log-info">📸 Step 6: 川口市上青木2-40付近のスクリーンショット</span>
+🔧 Calling: browser_take_screenshot
+<span class="log-success">✅ ### Result</span>
+
+<span class="log-info">⏸️  Step 7: 5秒待機</span>
+⏱️  Waiting 5000ms...
+
+<span class="log-info">↔️  Step 8: 東に250pxドラッグ</span>
+🔧 Calling: browser_drag
+<span class="log-success">✅ ### Result</span>
+<span class="log-success">✅ 東に250pxドラッグしました</span>
+⏱️  Waiting 2000ms...
+
+<span class="log-info">📸 Step 9: ドラッグ後の最終スクリーンショット</span>
+🔧 Calling: browser_take_screenshot
+<span class="log-success">✅ ### Result</span>
+
+============================================================
+<span class="log-success">✅ 国土地理院地図操作テスト完了！</span>
+<span class="log-info">📊 実行ステップ数: 9</span>
+<span class="log-info">📸 スクリーンショット: 3枚</span>
+
+<span class="log-success">👋 MCP接続を切断しました</span>
+                </div>
+            </section>
+
+            <section>
+                <h2>🎨 主要な実装ポイント</h2>
+
+                <h3>1. MCPクライアントの初期化</h3>
+                <div class="info-box">
+                    <p>StdioClientTransportを使用して、npx経由で@playwright/mcpサーバーを起動し、Model Context Protocol経由で通信します。</p>
+                </div>
+
+                <h3>2. セレクタの柔軟な対応</h3>
+                <div class="info-box">
+                    <p>複数のセレクタパターンを配列で定義し、順次試行することで、要素の取得に失敗した場合でも代替方法で処理を継続できます。</p>
+                </div>
+
+                <h3>3. 座標指定による直接移動</h3>
+                <div class="info-box">
+                    <p>地理院地図のURL形式（#ズーム/緯度/経度/）を利用し、検索機能を使わずに直接目的地に移動できます。</p>
+                </div>
+
+                <h3>4. ドラッグ操作の実装</h3>
+                <div class="info-box">
+                    <p>browser_dragツールを使用し、targetXに負の値（-250）を指定することで、地図を西に動かし視点を東に移動させます。</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>✅ テスト結果サマリー</h2>
+                <div class="success-box">
+                    <table>
+                        <tr>
+                            <th>評価項目</th>
+                            <th>結果</th>
+                        </tr>
+                        <tr>
+                            <td>総実行ステップ数</td>
+                            <td><span class="badge badge-success">9ステップ</span></td>
+                        </tr>
+                        <tr>
+                            <td>成功ステップ数</td>
+                            <td><span class="badge badge-success">9ステップ (100%)</span></td>
+                        </tr>
+                        <tr>
+                            <td>スクリーンショット撮影</td>
+                            <td><span class="badge badge-success">3枚</span></td>
+                        </tr>
+                        <tr>
+                            <td>総実行時間</td>
+                            <td><span class="badge badge-info">約20秒</span></td>
+                        </tr>
+                        <tr>
+                            <td>エラー発生</td>
+                            <td><span class="badge badge-success">0件</span></td>
+                        </tr>
+                    </table>
+                </div>
+            </section>
+
+            <section>
+                <h2>🚀 実行方法</h2>
+                <div class="config-section">
+                    <h3>前提条件</h3>
+                    <ul>
+                        <li>Node.js (v18以上推奨)</li>
+                        <li>npm または yarn</li>
+                        <li>必要なパッケージのインストール</li>
+                    </ul>
+
+                    <h3>セットアップコマンド</h3>
+                    <div class="code-block">
+<span class="comment"># 依存関係のインストール</span>
+npm install
+
+<span class="comment"># Chromiumブラウザのインストール</span>
+npx playwright install chromium
+                    </div>
+
+                    <h3>テスト実行</h3>
+                    <div class="code-block">
+<span class="comment"># 国土地理院地図テストの実行</span>
+npm run mcp:gsi
+
+<span class="comment"># その他のテストコマンド</span>
+npm run mcp:test        <span class="comment"># 基本的なMCPテスト</span>
+npm run mcp:advanced    <span class="comment"># 高度なシナリオテスト</span>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>📦 使用パッケージ</h2>
+                <table>
+                    <tr>
+                        <th>パッケージ名</th>
+                        <th>バージョン</th>
+                        <th>用途</th>
+                    </tr>
+                    <tr>
+                        <td>@playwright/test</td>
+                        <td>^1.57.0</td>
+                        <td>ブラウザ自動化テストフレームワーク</td>
+                    </tr>
+                    <tr>
+                        <td>@playwright/mcp</td>
+                        <td>^0.0.49</td>
+                        <td>Playwright MCP サーバー</td>
+                    </tr>
+                    <tr>
+                        <td>@modelcontextprotocol/sdk</td>
+                        <td>^1.23.0</td>
+                        <td>MCP SDK（クライアント実装）</td>
+                    </tr>
+                    <tr>
+                        <td>TypeScript</td>
+                        <td>^5.9.3</td>
+                        <td>型安全な開発環境</td>
+                    </tr>
+                    <tr>
+                        <td>ts-node</td>
+                        <td>^10.9.2</td>
+                        <td>TypeScript直接実行</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section>
+                <h2>🔧 技術仕様</h2>
+                <div class="config-section">
+                    <h3>MCPツール一覧（使用したもの）</h3>
+                    <ul>
+                        <li><strong>browser_navigate</strong>: 指定URLへのページ遷移</li>
+                        <li><strong>browser_click</strong>: 要素のクリック操作</li>
+                        <li><strong>browser_take_screenshot</strong>: スクリーンショット撮影</li>
+                        <li><strong>browser_drag</strong>: ドラッグ&ドロップ操作</li>
+                    </ul>
+
+                    <h3>対象座標</h3>
+                    <ul>
+                        <li><strong>住所</strong>: 埼玉県川口市上青木2-40付近</li>
+                        <li><strong>緯度</strong>: 北緯35.8186</li>
+                        <li><strong>経度</strong>: 東経139.7309</li>
+                        <li><strong>縮尺</strong>: 1/2000（ズームレベル19）</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <p>© 2025 Playwright MCP Browser Automation Test Documentation</p>
+            <p>Generated on: 2025年12月1日</p>
+        </footer>
+    </div>
+</body>
+</html>

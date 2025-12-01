@@ -1,0 +1,30 @@
+{
+  "name": "mcptut",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "report": "playwright show-report",
+    "mcp:test": "ts-node src/mcp-test-runner.ts",
+    "mcp:advanced": "ts-node src/advanced-mcp-test.ts",
+    "mcp:gsi": "ts-node src/gsi-map-test.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.23.0",
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^24.10.1",
+    "playwright": "^1.57.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@playwright/mcp": "^0.0.49"
+  }
+}
